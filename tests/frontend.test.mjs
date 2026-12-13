@@ -4,6 +4,7 @@ import { mkdtemp,mkdir,readFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { validatePublicConfig } from '../dist/public-config.mjs';
 import { esc,progress,youtube,navigation,paymentsView,syllabusView,bookingsView } from '../dist/presentation.mjs';
 import { waitForPayment,loadCheckout } from '../dist/checkout.mjs';
@@ -30,10 +31,11 @@ test('credential scanner distinguishes public config and fixtures from server cr
 test('build rejects secrets without writing output and accepts valid public config',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'drivex-build-'));try{
   await mkdir(join(dir,'dist'));
-  const script=new URL('../scripts/generate-config.mjs',import.meta.url);
-  let result=spawnSync(process.execPath,[script.pathname.replace(/^\/([A-Za-z]:)/,'$1')],{cwd:dir,encoding:'utf8',env:{...process.env,SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_secret_never_expose'}});
-  assert.equal(result.status,1);assert.ok(!result.stderr.includes('sb_secret_never_expose'));
-  result=spawnSync(process.execPath,[script.pathname.replace(/^\/([A-Za-z]:)/,'$1')],{cwd:dir,encoding:'utf8',env:{...process.env,SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture'}});
+  const script=fileURLToPath(new URL('../scripts/generate-config.mjs',import.meta.url));
+  let result=spawnSync(process.execPath,[script],{cwd:dir,encoding:'utf8',env:{...process.env,SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_secret_never_expose'}});
+  assert.equal(result.status,1);assert.match(result.stderr,/^Build error:/m);assert.ok(!result.stderr.includes('sb_secret_never_expose'));
+  await assert.rejects(readFile(join(dir,'dist/config.mjs'),'utf8'),{code:'ENOENT'});
+  result=spawnSync(process.execPath,[script],{cwd:dir,encoding:'utf8',env:{...process.env,SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture'}});
   assert.equal(result.status,0,result.stderr);assert.match(await readFile(join(dir,'dist/config.mjs'),'utf8'),/sb_publishable_fixture/);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
