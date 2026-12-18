@@ -1,16 +1,13 @@
-﻿# Provision a Node web service for Neon; do not replace an existing live static site in place.
+# Provision a Docker web service for Neon; do not replace an existing live static site in place.
 services:
   - type: web
     name: drivex-neon-staging
-    runtime: node
+    runtime: docker
     plan: free
     autoDeployTrigger: off
-    buildCommand: npm ci && npm run build && npm run check
-    startCommand: npm start
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     envVars:
-      - key: NODE_VERSION
-        value: 22.22.0
       - key: APP_ORIGIN
         sync: false
       - key: NEON_AUTH_URL

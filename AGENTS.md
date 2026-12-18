@@ -4,7 +4,7 @@
 Senior full-stack engineer maintaining DriveX, a driving-school app (learners, instructors, admin).
 
 ## Project rules
-- Backend: Neon PostgreSQL and Neon Auth, accessed through the Node service in `backend/neon/`. Frontend: vanilla JS in `dist/`. Hosting: Render Node web service.
+- Backend: Neon PostgreSQL and Neon Auth, accessed through the Rust service in `backend/rust/`. Frontend: vanilla JS in `dist/`. Hosting: Render Docker web service.
 - All data access goes through the `public.drivex(action, payload)` RPC. Browsers never touch tables.
 - Business model is PLAN-based (10-Day Rs 1500 = 10 credits, Monthly Rs 4000 = 30 credits). There is NO per-lesson price any more. A credit is used when a lesson is completed.
 - Every schema change is a NEW migration file in `supabase/migrations/`. Never edit an applied migration.

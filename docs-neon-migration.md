@@ -64,18 +64,19 @@ owner, using the local `auth.users.id` and `backend/bootstrap-admin.sql`.
 
 ## Render service
 
-Use `render.yaml` (or identical `render.neon.yaml`) for a **new Node service**
+Use `render.yaml` (or identical `render.neon.yaml`) for a **new Rust Docker service**
 when staging is needed. The blueprint uses a free staging service and manual
 deploys. For the existing production Node web service, follow the
 [sign-in cutover procedure](docs-sign-in-deployment.md) to retain its URL and
 replace any legacy static-server commands. A Render static-site resource needs
-a separate Node web service. Database migrations are operator commands, never
+a separate Docker web service. Database migrations are operator commands, never
 part of the build or startup.
 
 Required settings: `APP_ORIGIN` (exact HTTPS origin), `NEON_AUTH_URL` (the
 branch's full Auth base URL), `DATABASE_URL`. Optional payment/email features
 also need `NEON_SERVICE_DATABASE_URL`. See `.env.example` for variable names.
-Build: `npm ci && npm run build && npm run check`. Start: `npm start`.
+Render builds and starts the included Dockerfile. For local development, use
+`npm ci && npm run build`, then start the Rust service with `npm start`.
 The service binds `0.0.0.0:$PORT` and exposes a read-only `/healthz`.
 Health does not establish Auth, email or payment readiness.
 

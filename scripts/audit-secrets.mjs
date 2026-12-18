@@ -29,7 +29,7 @@ export function audit() {
  const files=git(['ls-files','-z','--cached','--others','--exclude-standard']).split('\0').filter(Boolean);
  for(const file of files) {
   if(/(?:^|\/)\.env(?:\.|$)/.test(file)&&!file.endsWith('.env.example')){findings.push({file,kind:'tracked/private env file'});continue;}
-  if(!/\.(?:mjs|js|ts|sql|md|json|ya?ml|toml|example|html|css|webmanifest|svg)$/.test(file)&&file!=='.gitignore')continue;
+  if(!/\.(?:mjs|js|ts|rs|sql|md|json|ya?ml|toml|example|html|css|webmanifest|svg)$/.test(file)&&file!=='.gitignore')continue;
   for(const kind of scanText(readFileSync(file,'utf8')))findings.push({file,kind});
  }
  const history=git(['log','--all','--format=__COMMIT__%h','--no-ext-diff','-p','--','.']);

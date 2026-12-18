@@ -5,3 +5,5 @@ node_modules/
 .sites-runtime/
 supabase/.temp/
 artifacts/
+
+/backend/rust/target/
