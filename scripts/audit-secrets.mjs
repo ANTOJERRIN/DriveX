@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Recognizable, nonfunctional fixture literals used by the test suite, never real credentials.
-const fixtures=new Set(['sb_secret_fixture','sb_secret_never_expose','rzp_live_fixture','fixture-private','fixture-webhook','test-service','fixture-mail-key']);
+const fixtures=new Set(['sb_secret_fixture','sb_secret_never_expose','rzp_live_fixture','fixture-private','fixture-webhook','test-service','fixture-mail-key','postgres://local-test-only']);
 export function scanText(source) {
  const kinds=new Set();
  for(const match of source.matchAll(/\b(?:sb_secret_[A-Za-z0-9_-]+|rzp_live_[A-Za-z0-9]+)\b/g)) {
