@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Recognizable, nonfunctional fixture literals used by the test suite, never real credentials.
-const fixtures=new Set(['sb_secret_fixture','sb_secret_never_expose','rzp_live_fixture','fixture-private','fixture-webhook','test-service','fixture-mail-key']);
+const fixtures=new Set(['sb_secret_fixture','sb_secret_never_expose','rzp_live_fixture','fixture-private','fixture-webhook','test-service','fixture-mail-key','postgres://local-test-only']);
 export function scanText(source) {
  const kinds=new Set();
  for(const match of source.matchAll(/\b(?:sb_secret_[A-Za-z0-9_-]+|rzp_live_[A-Za-z0-9]+)\b/g)) {
@@ -29,7 +29,7 @@ export function audit() {
  const files=git(['ls-files','-z','--cached','--others','--exclude-standard']).split('\0').filter(Boolean);
  for(const file of files) {
   if(/(?:^|\/)\.env(?:\.|$)/.test(file)&&!file.endsWith('.env.example')){findings.push({file,kind:'tracked/private env file'});continue;}
-  if(!/\.(?:mjs|js|ts|sql|md|json|ya?ml|toml|example|html|css|webmanifest|svg)$/.test(file)&&file!=='.gitignore')continue;
+  if(!/\.(?:mjs|js|ts|rs|sql|md|json|ya?ml|toml|example|html|css|webmanifest|svg)$/.test(file)&&file!=='.gitignore')continue;
   for(const kind of scanText(readFileSync(file,'utf8')))findings.push({file,kind});
  }
  const history=git(['log','--all','--format=__COMMIT__%h','--no-ext-diff','-p','--','.']);

@@ -1,4 +1,4 @@
-﻿# DriveX
+# DriveX
 
 A driving-school application for learners, instructors and administrators.
 Vanilla JavaScript frontend, a Node backend on Render, and Neon Auth/PostgreSQL.
@@ -21,12 +21,13 @@ For the production sign-in deployment settings and endpoint checks, follow the
 
 ## Development and checks
 
-Use Node 22+. Copy `.env.example` to the ignored `.env` and configure Neon
+Use Node 22+ for frontend tooling and a stable Rust toolchain for the backend. Copy `.env.example` to the ignored `.env` and configure Neon
 privately. Never send connection strings in chat or place them in `dist/`.
 
 ```sh
 npm ci
 npm test && npm run check
+cargo test --locked --manifest-path backend/rust/Cargo.toml
 npm run audit:secrets
 npm run build
 npm start
@@ -91,7 +92,7 @@ worker tokens and database URLs stay in server environment variables.
 | `supabase/migrations/` | Immutable historical schema and forward-only corrections |
 | `supabase/functions/_shared/` | Shared testable payment/email logic; Neon injects direct RPC adapters |
 | `tests/neon*.test.mjs` | Neon migration, privacy, HTTP payment/lesson/email and session tests |
-| `render.yaml`, `render.neon.yaml` | Node staging service blueprint |
+| `render.yaml`, `render.neon.yaml` | Rust Docker staging service blueprint |
 | `docs-neon-migration.md` | Setup, existing-data limits and acceptance procedure |
 
 The older Supabase client/fixtures are retained for regression coverage and
@@ -109,3 +110,18 @@ Run `npm run test:ui` for the isolated Chrome responsive suite (320, 390, 768 an
 hosted auth, databases or payment services. Windows Chrome/Edge is detected;
 else install Playwright Chromium with `npx playwright install chromium`, or set
 `CHROME_PATH`. Screenshots are saved to ignored `artifacts/ui/`.
+
+
+## Rust service and lesson calendar
+
+`npm start` runs the Rust HTTP service. The included Dockerfile builds the
+frontend and the release binary for a separate Render staging deployment.
+Set the existing restricted Neon, Razorpay and Resend environment variables
+privately. Start from the repository root so the service can find `dist/`.
+
+Learners can download their upcoming confirmed lesson as a calendar event
+from the dashboard. The calendar route checks the authenticated booking
+snapshot and exports the scheduled start and end in UTC. The Node server
+remains available through `npm run start:legacy` while validating the Rust
+service. The existing database plan/apply command and historical Supabase
+functions remain available for operations and previous deployments.

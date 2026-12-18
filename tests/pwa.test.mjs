@@ -51,3 +51,21 @@ test('role view extraction keeps every portal renderable and new controls escape
  const fields=new Map([['day_1','08:30-12:30, 14:00-18:00']]);assert.equal(parseWorkingHours(fields).length,2);fields.set('day_2','29:00-30:00');assert.throws(()=>parseWorkingHours(fields),/time windows/);
  assert.match(notificationsView({scheduler:{installed:false,worker_configured:false},counts:{pending:0,due:0,sent:0,failed:0},jobs:[]}),/needs server setup/);
 });
+
+test('learner dashboard links to the next future confirmed lesson calendar', () => {
+ const now = Date.now();
+ const booking = (id, status, offset) => ({
+  id, status, starts_at: new Date(now + offset).toISOString(),
+  date: '2099-01-20', time: '10:00', instructor_name: 'Instructor', vehicle_name: 'Vehicle'
+ });
+ const state = {
+  me: { name: 'Learner', role: 'student' },
+  bookings: [
+   booking('past', 'confirmed', -60000), booking('later', 'confirmed', 120000),
+   booking('cancelled', 'cancelled', 10000), booking('next', 'confirmed', 60000)
+  ]
+ };
+ const html = learnerOverview({ state, course: [], metrics: {} });
+ assert.match(html, /href="\/api\/bookings\/next\/calendar"/);
+ assert.doesNotMatch(html, /href="\/api\/bookings\/(past|later|cancelled)\/calendar"/);
+});

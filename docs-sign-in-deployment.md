@@ -4,9 +4,9 @@ Source: [sign-in implementation plan](prompts/DriveX-Sign-In-Fix-Plan.md).
 The prompt's deployment findings describe an earlier revision; inspect the
 current service before treating them as current production state.
 
-The local default `npm start` launches `backend/neon/server.mjs` and
+The local default `npm start` launches the Rust service in `backend/rust/` and
 `npm run build` generates only the Neon provider selector. Both `render.yaml`
-and `render.neon.yaml` describe a Node staging service. There is no legacy
+and `render.neon.yaml` describe a Rust Docker staging service. There is no legacy
 Supabase Blueprint in the current repository. Do not use a Python static server
 for the Neon application: it cannot serve the authentication API.
 
@@ -28,20 +28,13 @@ for the Neon application: it cannot serve the authentication API.
    passwords. Arrange verified Neon account setup. Use staging while account
    migration or data reconciliation remains pending.
 
-## Existing Node service settings
+## Runtime settings
 
-Retain the existing production service URL after the preceding gates pass.
-
-| Setting | Value |
-| --- | --- |
-| Build Command | `npm ci && npm run check` |
-| Start Command | `node backend/neon/server.mjs` |
-| Health Check Path | `/healthz` |
-
-`npm start` is also a Node entry point in the current package. The staging
-Blueprint additionally runs `npm run build` to regenerate the provider-only
-file; the Node server serves `/config.mjs` directly. A successful static asset
-build alone does not demonstrate API readiness.
+The staging blueprint builds the frontend and the Rust binary with the
+repository Dockerfile. The service exposes `/healthz` and serves the
+provider-only `/config.mjs` directly. Keep the existing production service
+while validating staging. The previous Node entry point is available for
+rollback with `npm run start:legacy`.
 
 ## Acceptance after deploy
 

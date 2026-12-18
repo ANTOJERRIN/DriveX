@@ -23,6 +23,7 @@ test('credential scanner distinguishes public config and fixtures from server cr
  const jwt=['eyJheader',Buffer.from(JSON.stringify({role:'service_role'})).toString('base64url'),'signature'].join('.');
  assert.deepEqual(scanText(jwt),['service-role JWT']);
  assert.deepEqual(scanText('sb_publishable_fixture sb_secret_fixture rzp_live_fixture'),[]);
+ assert.deepEqual(scanText('DATABASE_URL = "postgres://local-test-only"'),[]);
  assert.deepEqual(scanText('sb_'+'secret_'+'unusableAuditExample'),['Supabase secret key']);
  assert.deepEqual(scanText('RAZORPAY_'+'KEY_SECRET = "'+'unusableAuditExample'+'"'),['literal server credential']);
  assert.deepEqual(scanText('MIGRATION_'+'DATABASE_URL = "'+'unusableAuditExample'+'"'),['literal server credential']);
