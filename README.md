@@ -125,3 +125,7 @@ snapshot and exports the scheduled start and end in UTC. The Node server
 remains available through `npm run start:legacy` while validating the Rust
 service. The existing database plan/apply command and historical Supabase
 functions remain available for operations and previous deployments.
+
+## Contributors
+
+- OpenAI Codex — contributed to the code in collaboration with the project owner.
